@@ -99,6 +99,8 @@ function validateResult(levelId, body, serverElapsed) {
   if (gifts !== common + gold + rare) return { ok: false, error: 'Счётчик подарков не сходится' };
   if (gifts > rules.total) return { ok: false, error: 'Превышено количество подарков на уровне' };
 
+  if (captures < 0) return { ok: false, error: 'Некорректный счётчик поимок' };
+
   if (completed) {
     if (gifts !== rules.total) return { ok: false, error: 'Уровень нельзя завершить, не собрав все подарки' };
     if (captures > MAX_CAPTURES - 1) return { ok: false, error: 'Пройденный уровень не может содержать столько поимок' };
