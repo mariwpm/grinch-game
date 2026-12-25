@@ -38,7 +38,7 @@
           if (text) {
             try {
               data = JSON.parse(text);
-            } catch (e) {
+            } catch {
               data = null;
             }
           }

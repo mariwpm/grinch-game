@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 /**
  * Проверка карт уровней и согласованности правил клиента и сервера.
  * Запуск:  npm run validate:levels

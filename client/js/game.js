@@ -640,7 +640,6 @@
   // ==========================================================================
 
   function drawGift(ctx, gift, time) {
-    var def = TYPES[gift.type];
     var bob = Math.sin(time * 2.1 + gift.phase) * 2;
     var scale = 1 + (gift.pop || 0) * 0.5;
     var size = gift.type === 'common' ? 21 : gift.type === 'gold' ? 24 : 28;
@@ -1137,7 +1136,6 @@
     this.minimapBase = buildMinimapBase(world);
 
     this.player = new root.Player(world, { bagCapacity: meta.bagCapacity });
-    var self = this;
     this.elves = meta.elves.map(function (route, idx) {
       var elf = new root.Elf(world, route, meta.elf, idx);
       elf.onAlert = null;
@@ -1248,14 +1246,14 @@
     return Math.max(0, score);
   };
 
-  Game.prototype._onElfAlert = function (elf) {
+  Game.prototype._onElfAlert = function (_elf) {
     this.detections += 1;
     this.shake = Math.max(this.shake, 0.25);
     if (this.callbacks.onSound) this.callbacks.onSound('alert');
     if (this.callbacks.onGameToast) this.callbacks.onGameToast('Эльф заметил Гринча! Погоня!', 'danger');
   };
 
-  Game.prototype._onCaught = function (elf) {
+  Game.prototype._onCaught = function (_elf) {
     var player = this.player;
     if (player.invulnerable > 0) return;
 

@@ -737,7 +737,7 @@
   }
 
   /** Сектор обзора эльфа (рисуется на земле под персонажами). */
-  function drawVisionCone(ctx, elf, time) {
+  function drawVisionCone(ctx, elf, _time) {
     if (elf.state === 'dazed') return;
     var range = elf.visionRange;
     var half = elf.visionHalfAngle;

@@ -22,7 +22,7 @@
     // на ноутбуках с мышью они появятся только после первого касания экрана.
     try {
       return Boolean(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -151,7 +151,7 @@
             this.state.local.completed = parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {};
           }
         }
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     },
@@ -159,7 +159,7 @@
     saveGuestData: function () {
       try {
         root.localStorage.setItem(GUEST_KEY, JSON.stringify(this.state.local));
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     },
@@ -776,7 +776,7 @@
         setTimeout(function () {
           try {
             usernameInput.focus();
-          } catch (e) {
+          } catch {
             /* ignore */
           }
         }, 60);

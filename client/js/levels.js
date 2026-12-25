@@ -211,10 +211,6 @@
   var CHAR_PLAYER = 'P';
   var CHAR_STASH = 'H';
 
-  function isSolidChar(ch) {
-    return ch === CHAR_HOUSE || ch === CHAR_FENCE || ch === CHAR_TREE || ch === CHAR_SNOWMAN;
-  }
-
   /**
    * Превращает описание уровня в готовый мир для игры:
    * сетку клеток, коллизии, декор, подарки, точки старта, поля BFS для патрулей.
@@ -570,7 +566,7 @@
     var rows = level.map.map(function (r) {
       return String(r).replace(/\s+/g, '');
     });
-    rows.forEach(function (r, i) {
+    rows.forEach(function (r, _i) {
       if (r.length > width) width = r.length;
     });
     rows.forEach(function (r, i) {

@@ -19,7 +19,7 @@ function apiNotFound(req, res) {
   res.status(404).json({ error: 'Метод API не найден', code: 'NOT_FOUND' });
 }
 
-// eslint-disable-next-line no-unused-vars
+ 
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
 

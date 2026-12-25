@@ -201,8 +201,8 @@
     var i, s, penetration;
 
     for (var pass = 0; pass < 3; pass++) {
-      for (var i = 0; i < solids.length; i++) {
-        var s = solids[i];
+      for (i = 0; i < solids.length; i++) {
+        s = solids[i];
         if (s.type === 'circle') {
           var cdx = this.x - s.x;
           var cdy = this.y - s.y;

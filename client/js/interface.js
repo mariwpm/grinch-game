@@ -8,7 +8,6 @@
   var Levels = root.Levels;
   var TILE = Levels.TILE;
   var SCORING = Levels.SCORING;
-  var TYPES = Levels.GIFT_TYPES;
 
   function $(id) {
     return document.getElementById(id);
@@ -37,7 +36,7 @@
     if (isNaN(d.getTime())) return '—';
     try {
       return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
+    } catch {
       return d.toLocaleDateString('ru-RU');
     }
   }
@@ -78,7 +77,7 @@
         this.music = new Audio('assets/sounds/music-loop.wav');
         this.music.loop = true;
         this.music.preload = 'auto';
-      } catch (e) {
+      } catch {
         this.music = null;
       }
       this.renderControls();
@@ -96,7 +95,7 @@
             this.settings.volume = isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.6;
           }
         }
-      } catch (e) {
+      } catch {
         /* приватный режим или повреждённые данные — используем значения по умолчанию */
       }
     },
@@ -104,7 +103,7 @@
     save: function () {
       try {
         root.localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.settings));
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     },
@@ -140,7 +139,7 @@
         a.volume = Math.max(0, Math.min(1, this.settings.volume * gain));
         var p = a.play();
         if (p && p.catch) p.catch(function () {});
-      } catch (e) {
+      } catch {
         /* звук недоступен — игра продолжает работать без него */
       }
     },
@@ -153,7 +152,7 @@
       try {
         var p = this.music.play();
         if (p && p.catch) p.catch(function () {});
-      } catch (e) {
+      } catch {
         /* автовоспроизведение заблокировано до первого действия пользователя */
       }
     },
@@ -163,7 +162,7 @@
       if (this.music && !this.music.paused) {
         try {
           this.music.pause();
-        } catch (e) {
+        } catch {
           /* ignore */
         }
       }
@@ -242,7 +241,7 @@
           art.w = crop.width;
           art.h = crop.height;
           art.ready = true;
-        } catch (e) {
+        } catch {
           art.ready = false;
         }
         resolve(art.ready);
@@ -555,7 +554,7 @@
       if (lose) {
         try {
           ctx.filter = 'grayscale(0.9) brightness(0.62) contrast(1.02)';
-        } catch (e) {
+        } catch {
           /* фильтр не поддерживается — рисуем как есть */
         }
       }
@@ -717,7 +716,7 @@
     ctx.stroke();
     // маршруты эльфов
     var meta = Levels.getLevelMeta(levelId);
-    meta.elves.forEach(function (route, ei) {
+    meta.elves.forEach(function (route, _ei) {
       ctx.strokeStyle = 'rgba(208, 106, 118, 0.42)';
       ctx.lineWidth = 3;
       ctx.setLineDash([8, 8]);
@@ -749,8 +748,7 @@
   }
 
   var fakeElf = { x: 0, y: 0, angle: 0, index: 0, moving: false, walkPhase: 0, state: 'patrol', alert: 0 };
-  var fakeGift = { x: 0, y: 0, type: 'common', variant: 0, phase: 0, pop: 0 };
-
+  
   function drawLegendIcons() {
     var nodes = document.querySelectorAll('canvas[data-legend]');
     for (var i = 0; i < nodes.length; i++) {
@@ -1557,7 +1555,7 @@
           btn.classList.add('is-pressed');
           try {
             btn.setPointerCapture(e.pointerId);
-          } catch (err) {
+          } catch {
             /* ignore */
           }
           game.setTouchDir(dir, true);

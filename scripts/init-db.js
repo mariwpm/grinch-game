@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 /**
  * Создаёт базу данных (если её ещё нет) и применяет database/schema.sql.
  * Запуск:  npm run db:init
