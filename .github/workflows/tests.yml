@@ -35,6 +35,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run validate:levels
       - run: node tests/migration.integration.js
