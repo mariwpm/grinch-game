@@ -1,0 +1,52 @@
+name: Game tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_ci_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local_ci_password
+      PGDATABASE: postgres
+      PGSCHEMA: grinch_game
+      JWT_SECRET: local_ci_only_not_a_production_secret_12345
+      JWT_ACCESS_SECONDS: 900
+      JWT_REFRESH_DAYS: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run validate:levels
+      - run: node tests/migration.integration.js
+      - run: npm run db:init
+      - run: npm run db:migrate && npm run db:migrate
+      - name: Run integration tests
+        run: |
+          npm start > server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/api/health; then break; fi
+            sleep 1
+          done
+          npm run smoke:auth
+          npm run smoke

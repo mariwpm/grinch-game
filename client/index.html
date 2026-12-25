@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10100F">
+  <meta name="description" content="«Гринч крадёт Новый год» — браузерная 2D-игра: собирайте подарки, уносите их в тайник и ускользайте от эльфов Санты.">
+  <title>Гринч крадёт Новый год — 2D-игра</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173D2C'/%3E%3Cpath d='M32 10l10 16h-5l8 13h-6l8 13H17l8-13h-6l8-13h-5z' fill='%23B04354'/%3E%3Crect x='28' y='52' width='8' height='6' rx='1.5' fill='%23641F2B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <canvas id="snow-layer" aria-hidden="true"></canvas>
+
+  <!-- ======================= Верхняя панель ======================= -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <button class="brand" type="button" data-nav="menu" aria-label="Гринч крадёт Новый год — на главную">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#B04354" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 2.5l3.4 5.4h-1.8l2.9 4.6h-1.9l3.2 5H5.2l3.2-5H6.5l2.9-4.6H7.6z" fill="rgba(176,67,84,.22)"/>
+            <path d="M12 17.5V21"/>
+          </svg>
+        </span>
+        <span class="brand__text">Гринч <em>крадёт Новый год</em></span>
+      </button>
+
+      <nav class="topnav" aria-label="Основная навигация">
+        <button class="navlink" type="button" data-nav="menu">Меню</button>
+        <button class="navlink" type="button" data-nav="levels">Уровни</button>
+        <button class="navlink" type="button" data-nav="records">Рекорды</button>
+        <button class="navlink" type="button" data-nav="rules">Правила</button>
+      </nav>
+
+      <div class="account" id="account-box">
+        <span class="account__guest" id="account-guest">
+          <span class="pill pill--ghost">Гость</span>
+          <button class="btn btn--small btn--outline" type="button" id="btn-open-auth">Войти</button>
+        </span>
+        <span class="account__user" id="account-user" hidden>
+          <span class="account__avatar" id="account-avatar" aria-hidden="true">Г</span>
+          <span class="account__name" id="account-name"></span>
+          <button class="btn btn--small btn--ghost" type="button" id="btn-logout">Выйти</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ======================= 1. Главное меню ======================= -->
+    <section class="screen is-active" id="screen-menu" data-screen="menu" aria-labelledby="menu-title">
+      <div class="menu-grid">
+        <div class="menu-intro">
+          <h1 class="hero-title" id="menu-title">Гринч <span>крадёт</span><br>Новый год</h1>
+          <p class="lead">Заснеженный городок затих в ожидании праздника. Проберитесь мимо эльфов Санты, соберите подарки и унесите их в тайник — пока хозяева не заметили пропажи.</p>
+
+          <div class="menu-actions">
+            <button class="btn btn--gold btn--lg btn--wide" type="button" id="btn-start">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 000-1.76L9.56 4.26A1.04 1.04 0 008 5.14z"/></svg>
+              Начать игру
+            </button>
+            <button class="btn btn--outline" type="button" data-nav="levels">Выбрать уровень</button>
+            <button class="btn btn--outline" type="button" data-nav="records">Рекорды</button>
+            <button class="btn btn--outline" type="button" data-nav="rules">Правила игры</button>
+          </div>
+
+          <p class="menu-hint" id="menu-hint">Уровень 1 · Тихий городок</p>
+        </div>
+
+        <div class="menu-hero">
+          <div class="hero-card">
+            <canvas id="hero-canvas" width="560" height="560" role="img" aria-label="Гринч с мешком подарков пробирается по заснеженному городку"></canvas>
+            <div class="hero-card__tag"><span class="dot" aria-hidden="true"></span> До полуночи — считанные часы</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sound-panel" aria-label="Настройки звука">
+        <span class="sound-panel__title">Звук</span>
+        <label class="switch">
+          <input type="checkbox" id="opt-sfx" checked>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span>Эффекты</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="opt-music" checked>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span>Музыка</span>
+        </label>
+        <label class="range">
+          <span>Громкость</span>
+          <input type="range" id="opt-volume" min="0" max="100" step="5" value="60" aria-label="Общая громкость">
+        </label>
+      </div>
+    </section>
+
+    <!-- ======================= Выбор уровня ======================= -->
+    <section class="screen" id="screen-levels" data-screen="levels" aria-labelledby="levels-title">
+      <header class="screen-head">
+        <p class="eyebrow"><span class="eyebrow__line"></span>Маршрут</p>
+        <h2 id="levels-title">Выберите уровень</h2>
+        <p class="lead">Уровни открываются по очереди: прошли один — открылся следующий. На каждом уровне подарков больше, а эльфы становятся быстрее.</p>
+      </header>
+      <div class="levels-grid" id="levels-grid"></div>
+      <div class="levels-note" id="levels-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+        <span id="levels-note-text">Гостевой режим: прогресс хранится только в этом браузере. Войдите в аккаунт, чтобы результаты сохранялись в базе данных и попадали в таблицу рекордов.</span>
+      </div>
+    </section>
+
+    <!-- ======================= Правила игры ======================= -->
+    <section class="screen" id="screen-rules" data-screen="rules" aria-labelledby="rules-title">
+      <header class="screen-head">
+        <p class="eyebrow"><span class="eyebrow__line"></span>Как играть</p>
+        <h2 id="rules-title">Правила игры</h2>
+        <p class="lead">Вы — Гринч. Ваша цель — украсть все подарки городка и перенести их в тайник. Эльфы Санты патрулируют улицы, замечают Гринча и бросаются в погоню.</p>
+      </header>
+
+      <div class="rules-grid">
+        <article class="rule-card">
+          <h3>Цель уровня</h3>
+          <p>Подходите к подаркам, чтобы положить их в мешок. Мешок не резиновый — когда он полон, возвращайтесь к <strong>тайнику</strong>: там подарки засчитываются.</p>
+          <p>Уровень пройден, когда в тайник доставлены все подарки. Если эльф догонит Гринча <strong>три раза</strong> (на третьем уровне ещё и истечёт время) — поражение.</p>
+        </article>
+
+        <article class="rule-card">
+          <h3>Управление</h3>
+          <div class="keys-grid">
+            <div class="keys-row"><span>Движение</span><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+            <div class="keys-row"><span>Движение</span><span class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+            <div class="keys-row"><span>Рывок</span><span class="keys"><kbd>Пробел</kbd></span></div>
+            <div class="keys-row"><span>Пауза</span><span class="keys"><kbd>Esc</kbd><kbd>P</kbd></span></div>
+          </div>
+          <p style="margin-top:12px">На смартфоне и планшете появляются экранные кнопки: крестовина слева и кнопка «Рывок» справа.</p>
+        </article>
+
+        <article class="rule-card rule-card--wide">
+          <h3>Что встречается в городке</h3>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="common" aria-hidden="true"></canvas>
+              <div><b>Обычный подарок</b><span>10 очков. Разных цветов, лежит по всему городку.</span></div>
+            </div>
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="gold" aria-hidden="true"></canvas>
+              <div><b>Золотой подарок</b><span>30 очков. Обычно лежит подальше от тайника.</span></div>
+            </div>
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="rare" aria-hidden="true"></canvas>
+              <div><b>Редкий подарок</b><span>50 очков. Сверкает алым и золотом — за него стоит рискнуть.</span></div>
+            </div>
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="stash" aria-hidden="true"></canvas>
+              <div><b>Тайник</b><span>Мешок с добычей в укромном месте. Сюда относят подарки из мешка.</span></div>
+            </div>
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="elf" aria-hidden="true"></canvas>
+              <div><b>Эльф Санты</b><span>Патрулирует улицы, видит в светлом секторе и догоняет в погоне.</span></div>
+            </div>
+            <div class="legend-item">
+              <canvas width="88" height="88" data-legend="cover" aria-hidden="true"></canvas>
+              <div><b>Укрытие</b><span>Снежные сугробы с кустами. Внутри них эльфы не замечают Гринча.</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rule-card">
+          <h3>Очки и награды</h3>
+          <table class="score-table">
+            <tbody>
+              <tr><td>Обычный подарок</td><td>+10</td></tr>
+              <tr><td>Золотой подарок</td><td>+30</td></tr>
+              <tr><td>Редкий подарок</td><td>+50</td></tr>
+              <tr><td>Бонус за уровень без обнаружений</td><td class="plus">+150</td></tr>
+              <tr><td>Штраф за каждую поимку</td><td class="minus">−20</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px">Очки начисляются, когда подарки оказываются в тайнике. Пойманный Гринч теряет половину мешка — подарки возвращаются на улицы.</p>
+        </article>
+
+        <article class="rule-card">
+          <h3>Как не попасться</h3>
+          <ul class="rule-list">
+            <li><strong>Светлый сектор</strong> перед эльфом — его поле зрения. Заметили? Индикатор обнаружения заполняется, и эльф бросается в погоню.</li>
+            <li><strong>Дома, заборы и ёлки</strong> закрывают обзор: прячьтесь за ними.</li>
+            <li><strong>Укрытия-сугробы</strong> делают Гринча невидимым, пока он внутри.</li>
+            <li><strong>Рывок на пробел</strong> помогает оторваться от погони, но у него есть перезарядка.</li>
+            <li><strong>Мешок</strong> замедляет не сильно, но с полным мешком лучше не гулять мимо эльфов.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card rule-card--wide">
+          <h3>Уровни</h3>
+          <ul class="rule-list">
+            <li><strong>1. Тихий городок</strong> — небольшая карта, 10 подарков, один патрульный эльф.</li>
+            <li><strong>2. Рождественская площадь</strong> — просторная площадь, 20 подарков, два эльфа и больше укрытий.</li>
+            <li><strong>3. Последний подарок</strong> — запутанные улицы, 30 подарков, три быстрых эльфа и ограниченное время.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================= Рекорды и статистика ======================= -->
+    <section class="screen" id="screen-records" data-screen="records" aria-labelledby="records-title">
+      <header class="screen-head">
+        <p class="eyebrow"><span class="eyebrow__line"></span>Зал славы</p>
+        <h2 id="records-title">Рекорды</h2>
+        <p class="lead">Лучшие похитители праздника. В таблицу попадают только игроки с аккаунтом — результат сохраняется на сервере.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Разделы рекордов">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="leaderboard">Таблица рекордов</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="stats">Моя статистика</button>
+      </div>
+
+      <div class="tab-panel" id="tab-leaderboard">
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="table table--stack" id="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>Место</th>
+                  <th>Игрок</th>
+                  <th>Лучший результат</th>
+                  <th>Украдено подарков</th>
+                  <th>Пройдено уровней</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+          <p class="table-message" id="leaderboard-empty" hidden>Пока в таблице пусто. <b>Станьте первым</b> — войдите в аккаунт и пройдите уровень.</p>
+          <div class="panel__foot">
+            <span id="leaderboard-updated">—</span>
+            <button class="btn btn--ghost btn--small" type="button" id="btn-refresh-leaderboard">Обновить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-stats" hidden>
+        <div id="stats-content"></div>
+      </div>
+    </section>
+
+    <!-- ======================= Игровой экран ======================= -->
+    <section class="screen screen--game" id="screen-game" data-screen="game" aria-label="Игровое поле">
+      <div class="game-shell">
+        <div class="game-hud" id="game-hud">
+          <div class="hud-group">
+            <button class="icon-btn" type="button" id="btn-pause" title="Пауза (Esc)" aria-label="Пауза">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+            </button>
+            <div class="hud-level">
+              <span class="hud-level__num" id="hud-level-num">1</span>
+              <div>
+                <div class="hud-level__name" id="hud-level-name">Тихий городок</div>
+                <div class="hud-level__diff" id="hud-level-diff">Лёгкий</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-stats">
+            <div class="hud-stat">
+              <span class="hud-stat__label">Очки</span>
+              <span class="hud-stat__value" id="hud-score">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat__label">Сдано</span>
+              <span class="hud-stat__value"><b id="hud-delivered">0</b><i>/</i><span id="hud-required">10</span></span>
+            </div>
+            <div class="hud-stat hud-bag" id="hud-bag-stat">
+              <span class="hud-stat__label">Мешок</span>
+              <span class="hud-stat__value"><b id="hud-bag">0</b><i>/</i><span id="hud-bagcap">5</span></span>
+            </div>
+            <div class="hud-stat hud-stat--time" id="hud-time-stat">
+              <span class="hud-stat__label" id="hud-time-label">Время</span>
+              <span class="hud-stat__value" id="hud-time">00:00</span>
+            </div>
+            <div class="hud-stat hud-stat--lives">
+              <span class="hud-stat__label">Попытки</span>
+              <span class="hud-lives" id="hud-lives" aria-label="Оставшиеся попытки"></span>
+            </div>
+          </div>
+
+          <div class="hud-detect" id="hud-detect" data-state="calm" role="status" aria-live="polite">
+            <span class="hud-detect__label" id="hud-detect-label">Спокойно</span>
+            <div class="hud-detect__bar" aria-hidden="true"><span id="hud-detect-fill"></span></div>
+          </div>
+        </div>
+
+        <div class="game-stage" id="game-stage">
+          <canvas id="game-canvas" aria-label="Игровое поле: заснеженный городок, Гринч, подарки и эльфы"></canvas>
+
+          <div class="game-overlay game-overlay--countdown" id="overlay-countdown" hidden>
+            <div class="countdown" id="countdown-text">3</div>
+          </div>
+
+          <div class="game-overlay game-overlay--soft" id="overlay-toast" hidden>
+            <div class="game-toast" id="game-toast-text"></div>
+          </div>
+
+          <!-- Пауза -->
+          <div class="game-overlay" id="overlay-pause" hidden>
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+              <p class="eyebrow"><span class="eyebrow__line"></span>Пауза</p>
+              <h3 id="pause-title">Передышка</h3>
+              <p class="muted">Эльфы тоже ждут. Таймер остановлен.</p>
+              <div class="modal-actions">
+                <button class="btn btn--gold" type="button" id="btn-resume">Продолжить</button>
+                <button class="btn btn--outline" type="button" id="btn-restart">Начать уровень заново</button>
+                <button class="btn btn--ghost" type="button" id="btn-quit">Выйти в главное меню</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Победа -->
+          <div class="game-overlay" id="overlay-win" hidden>
+            <div class="modal-card modal-card--result" role="dialog" aria-modal="true" aria-labelledby="win-title">
+              <canvas class="result-art" id="win-canvas" width="700" height="620" aria-hidden="true"></canvas>
+              <div class="result-body">
+                <p class="eyebrow eyebrow--gold" id="win-eyebrow">Уровень пройден</p>
+                <h3 id="win-title">Праздник под угрозой!</h3>
+                <p class="muted" id="win-subtitle">Все подарки — в тайнике Гринча.</p>
+                <dl class="result-grid" id="win-stats"></dl>
+                <div class="result-breakdown" id="win-breakdown"></div>
+                <p class="result-unlock" id="win-unlock" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.8"/></svg>
+                  <span id="win-unlock-text"></span>
+                </p>
+                <p class="result-save" id="win-save"></p>
+                <div class="modal-actions modal-actions--row">
+                  <button class="btn btn--gold" type="button" id="btn-next-level">Следующий уровень</button>
+                  <button class="btn btn--outline" type="button" id="btn-win-repeat">Повторить уровень</button>
+                  <button class="btn btn--ghost" type="button" id="btn-win-menu">В меню</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Поражение -->
+          <div class="game-overlay" id="overlay-lose" hidden>
+            <div class="modal-card modal-card--result modal-card--lose" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+              <canvas class="result-art" id="lose-canvas" width="700" height="620" aria-hidden="true"></canvas>
+              <div class="result-body">
+                <p class="eyebrow" id="lose-eyebrow">Поражение</p>
+                <h3 id="lose-title">Гринч попался!</h3>
+                <p class="muted" id="lose-subtitle">Эльфы Санты окружили воришку.</p>
+                <dl class="result-grid" id="lose-stats"></dl>
+                <div class="result-breakdown" id="lose-breakdown"></div>
+                <p class="result-save" id="lose-save"></p>
+                <div class="modal-actions modal-actions--row">
+                  <button class="btn btn--gold" type="button" id="btn-lose-retry">Попробовать снова</button>
+                  <button class="btn btn--ghost" type="button" id="btn-lose-menu">В главное меню</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Экранные кнопки для сенсорных устройств -->
+        <div class="touch-controls" id="touch-controls" aria-label="Экранное управление">
+          <div class="dpad">
+            <button class="dpad__btn dpad__btn--up" type="button" data-dir="up" aria-label="Вверх">▲</button>
+            <button class="dpad__btn dpad__btn--left" type="button" data-dir="left" aria-label="Влево">◀</button>
+            <button class="dpad__btn dpad__btn--right" type="button" data-dir="right" aria-label="Вправо">▶</button>
+            <button class="dpad__btn dpad__btn--down" type="button" data-dir="down" aria-label="Вниз">▼</button>
+          </div>
+          <button class="dash-btn" type="button" id="btn-dash-touch" aria-label="Рывок">
+            <span class="dash-btn__fill" id="dash-fill"></span>
+            <span>Рывок</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- ======================= Модальное окно входа ======================= -->
+  <div class="modal" id="modal-auth" hidden>
+    <div class="modal__backdrop" data-close="auth"></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal__close" type="button" data-close="auth" aria-label="Закрыть">×</button>
+      <div class="tabs tabs--modal" role="tablist" aria-label="Вход или регистрация">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">Вход</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">Регистрация</button>
+      </div>
+      <h3 id="auth-title">С возвращением!</h3>
+      <p class="muted" id="auth-sub">Войдите, чтобы результаты сохранялись в базе данных и попадали в таблицу рекордов.</p>
+      <form id="auth-form" novalidate>
+        <label class="field">
+          <span>Имя игрока</span>
+          <input id="auth-username" name="username" type="text" autocomplete="username" maxlength="24" placeholder="Например, Grinch_77" required>
+        </label>
+        <label class="field">
+          <span>Пароль</span>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="Не менее 6 символов" required>
+        </label>
+        <label class="field" id="auth-password2-wrap" hidden>
+          <span>Повторите пароль</span>
+          <input id="auth-password2" name="password2" type="password" autocomplete="new-password" maxlength="72" placeholder="Ещё раз">
+        </label>
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+        <button class="btn btn--primary btn--wide" type="submit" id="auth-submit">Войти</button>
+      </form>
+      <button class="btn btn--ghost btn--small btn--wide" type="button" id="auth-guest">Продолжить как гость</button>
+      <p class="form-note">Пароль хранится только в виде хеша. Гостевой режим не требует регистрации.</p>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
