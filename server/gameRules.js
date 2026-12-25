@@ -79,7 +79,10 @@ function validateResult(levelId, body, serverElapsed) {
   const rules = LEVEL_RULES[levelId];
   if (!rules) return { ok: false, error: 'Неизвестный уровень' };
 
-  const completed = Boolean(body.completed);
+  if (typeof body.completed !== 'boolean') {
+    return { ok: false, error: 'Некорректный признак завершения' };
+  }
+  const completed = body.completed;
   const common = toInt(body.common);
   const gold = toInt(body.gold);
   const rare = toInt(body.rare);
