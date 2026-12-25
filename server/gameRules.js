@@ -140,7 +140,7 @@ function validateResult(levelId, body, serverElapsed) {
   // Если клиент прислал очки — они должны совпадать с пересчитанными (защита от рассинхрона версий)
   if (body.score !== undefined && body.score !== null) {
     const clientScore = toInt(body.score);
-    if (!Number.isNaN(clientScore) && clientScore !== score) {
+    if (Number.isNaN(clientScore) || clientScore !== score) {
       return { ok: false, error: 'Очки не совпадают с расчётом сервера' };
     }
   }
