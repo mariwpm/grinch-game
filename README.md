@@ -490,7 +490,7 @@ npm run smoke
 
 ## Обновление авторизации и проверка
 
-> Для существующей базы используйте `npm run db:migrate` вместо повторной инициализации всей схемы. Подробнее: [UPDATE_JWT.md](UPDATE_JWT.md). Для новой базы достаточно `npm run db:init`.
+> Для существующей базы используйте `npm run db:migrate` вместо повторной инициализации всей схемы. Для новой базы достаточно `npm run db:init`.
 
 **user_sessions**: `id UUID PK`, `user_id INTEGER FK → users(id)`, `refresh_token_hash TEXT`, `created_at`, `expires_at`, `revoked_at`, `updated_at` (TIMESTAMPTZ). Связь users → user_sessions 1:N. Refresh JWT вращается в транзакции с блокировкой строки FOR UPDATE. Срок expires_at не продлевается при ротации. Access JWT проверяется вместе с активностью сессии; отозванный токен не даёт доступ даже до истечения его времени. Старый `grinch_token` не принимается.
 
