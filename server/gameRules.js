@@ -62,7 +62,7 @@ function calcScore({ common, gold, rare, detections, captures, completed }) {
 }
 
 function toInt(value) {
-  if (typeof value === 'boolean') return NaN;
+  if (typeof value !== 'number' && typeof value !== 'string') return NaN;
   if (typeof value === 'string' && value.trim() === '') return NaN;
   const n = Number(value);
   return Number.isInteger(n) ? n : NaN;
