@@ -31,6 +31,28 @@ function quoteIdent(name) {
 
 async function main() {
   const targetDb = process.env.PGDATABASE || 'postgres';
+    if (process.env.DATABASE_URL) {
+    const client = new Client({
+      connectionString: process.env.DATABASE_URL
+    });
+
+    await client.connect();
+
+    try {
+      const schemaPath = path.join(
+        __dirname, '..', 'database', 'schema.sql'
+      );
+      const sql = fs.readFileSync(schemaPath, 'utf8');
+
+      await client.query(sql);
+      console.log('[db:init] Схема применена.');
+      console.log('[db:init] Готово.');
+    } finally {
+      await client.end();
+    }
+
+    return;
+  }
   const adminCfg = buildConfig({ database: 'postgres' });
 
   console.log(`[db:init] Подключение к PostgreSQL ${adminCfg.host || 'DATABASE_URL'}:${adminCfg.port || ''} ...`);
