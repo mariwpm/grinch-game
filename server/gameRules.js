@@ -127,6 +127,7 @@ function validateResult(levelId, body, serverElapsed) {
   } else if (rules.timeLimit != null && time > rules.timeLimit + 2) {
     return { ok: false, error: 'Время вышло за лимит уровня' };
   }
+  if (time < 0) return { ok: false, error: 'Некорректное время прохождения' };
   if (time > MAX_RUN_SECONDS) return { ok: false, error: 'Слишком долгий забег' };
 
   // Сверка с часами сервера: клиент не мог пройти уровень быстрее, чем шло реальное время
